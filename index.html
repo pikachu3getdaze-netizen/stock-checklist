@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>銘柄選定チェックリスト</title>
+<style>
+  :root{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --text:#1b1f27;
+    --sub:#6b7280;
+    --border:#e3e6ee;
+    --accent:#2f6fed;
+    --accent-soft:#eaf1ff;
+    --good:#1f9d55;
+    --good-soft:#e6f7ec;
+    --warn:#e0a800;
+    --warn-soft:#fff6e0;
+    --bad:#e0483e;
+    --bad-soft:#fdeceb;
+    --shadow:0 1px 3px rgba(20,20,40,0.06), 0 1px 2px rgba(20,20,40,0.04);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161c;
+      --card:#1c1f28;
+      --text:#e8eaf0;
+      --sub:#9aa1b1;
+      --border:#2b2f3b;
+      --accent:#5b8dfd;
+      --accent-soft:#1c2740;
+      --good:#3ecb7a;
+      --good-soft:#123023;
+      --warn:#f0bb3e;
+      --warn-soft:#3a2f10;
+      --bad:#f26a60;
+      --bad-soft:#3a1e1c;
+      --shadow:0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Hiragino Sans","Yu Gothic",system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+  }
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  header{
+    margin-bottom:28px;
+  }
+  header h1{
+    font-size:1.5rem;
+    margin:0 0 6px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  header p{
+    color:var(--sub);
+    margin:0;
+    font-size:0.92rem;
+  }
+  .disclaimer{
+    background:var(--warn-soft);
+    border:1px solid var(--warn);
+    color:var(--text);
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:0.82rem;
+    margin-top:14px;
+  }
+  section{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:var(--shadow);
+  }
+  section h2{
+    font-size:1.05rem;
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  section h2 .hint{
+    font-size:0.78rem;
+    color:var(--sub);
+    font-weight:400;
+  }
+  .row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  input[type=text], input[type=number]{
+    background:transparent;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 10px;
+    color:var(--text);
+    font-size:0.9rem;
+    font-family:inherit;
+  }
+  input[type=text]:focus, input[type=number]:focus{
+    outline:2px solid var(--accent);
+    outline-offset:-1px;
+  }
+  .criteria-name{flex:2; min-width:160px;}
+  .criteria-weight{width:90px;}
+  button{
+    border:none;
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:0.86rem;
+    font-family:inherit;
+    cursor:pointer;
+    transition:opacity .15s ease;
+  }
+  button:hover{opacity:0.85;}
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-ghost{background:var(--accent-soft); color:var(--accent);}
+  .btn-danger{background:transparent; color:var(--bad); padding:6px 8px;}
+  .btn-danger:hover{background:var(--bad-soft);}
+  .list-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .list-item:last-child{border-bottom:none;}
+  .list-item .w-badge{
+    font-size:0.72rem;
+    color:var(--sub);
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:2px 6px;
+    white-space:nowrap;
+  }
+  .empty{
+    color:var(--sub);
+    font-size:0.86rem;
+    padding:12px 0;
+    text-align:center;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.86rem;
+  }
+  th, td{
+    padding:8px 10px;
+    border-bottom:1px solid var(--border);
+    text-align:left;
+    white-space:nowrap;
+  }
+  th{
+    color:var(--sub);
+    font-weight:600;
+    font-size:0.78rem;
+  }
+  th.score-col, td.score-col{text-align:center;}
+  .score-select{
+    width:52px;
+    text-align:center;
+    padding:5px;
+  }
+  .stock-name-cell{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .stock-name-cell .memo{
+    font-size:0.74rem;
+    color:var(--sub);
+    white-space:normal;
+  }
+  .total-pill{
+    display:inline-block;
+    min-width:52px;
+    text-align:center;
+    padding:4px 10px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:0.82rem;
+  }
+  .rank1{background:var(--good-soft); color:var(--good);}
+  .rank2{background:var(--warn-soft); color:var(--warn);}
+  .rank3{background:var(--bad-soft); color:var(--bad);}
+  .table-scroll{overflow-x:auto;}
+  .footer-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:14px;
+  }
+  .subtle-btn{
+    background:transparent;
+    color:var(--sub);
+    border:1px solid var(--border);
+  }
+  #importFile{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📋 銘柄選定チェックリスト</h1>
+    <p>あなたが決めた評価基準にもとづいて、気になる銘柄を淡々と採点・比較するための道具です。</p>
+    <div class="disclaimer">⚠️ このツールは記録・比較のための道具であり、投資助言ではありません。売買の最終判断はご自身で行ってください。データはこの端末のブラウザ内にのみ保存されます。</div>
+  </header>
+
+  <section>
+    <h2>① 評価基準 <span class="hint">例: 増収増益・自己資本比率・配当継続年数など</span></h2>
+    <div class="row">
+      <input type="text" id="criteriaName" class="criteria-name" placeholder="基準名（例: 増収増益が続いている）">
+      <input type="number" id="criteriaWeight" class="criteria-weight" placeholder="重み" min="1" max="5" value="3">
+      <button class="btn-primary" onclick="addCriteria()">追加</button>
+    </div>
+    <div id="criteriaList"></div>
+  </section>
+
+  <section>
+    <h2>② 銘柄 <span class="hint">証券コードや銘柄名、メモを自由に</span></h2>
+    <div class="row">
+      <input type="text" id="stockName" class="criteria-name" placeholder="銘柄名 / コード（例: 7203 トヨタ自動車）">
+      <input type="text" id="stockMemo" class="criteria-name" placeholder="メモ（任意）">
+      <button class="btn-primary" onclick="addStock()">追加</button>
+    </div>
+    <div id="stockList"></div>
+  </section>
+
+  <section>
+    <h2>③ 採点・比較 <span class="hint">各基準を0〜5点で採点すると自動でスコア順に並びます</span></h2>
+    <div class="table-scroll">
+      <table id="scoreTable"></table>
+    </div>
+    <div class="footer-actions">
+      <button class="subtle-btn" onclick="exportCSV()">CSVで書き出し</button>
+      <button class="subtle-btn" onclick="exportJSON()">バックアップ保存(JSON)</button>
+      <button class="subtle-btn" onclick="document.getElementById('importFile').click()">JSONから復元</button>
+      <input type="file" id="importFile" accept="application/json" onchange="importJSON(event)">
+      <button class="btn-danger" onclick="resetAll()">全データ削除</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const STORAGE_KEY = 'stock-checklist-data-v1';
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { criteria: [], stocks: [], scores: {} };
+}
+
+let data = loadData();
+
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function uid(){
+  return Math.random().toString(36).slice(2, 9);
+}
+
+function addCriteria(){
+  const nameEl = document.getElementById('criteriaName');
+  const weightEl = document.getElementById('criteriaWeight');
+  const name = nameEl.value.trim();
+  let weight = parseInt(weightEl.value, 10);
+  if(!name) return;
+  if(isNaN(weight) || weight < 1) weight = 1;
+  if(weight > 5) weight = 5;
+  data.criteria.push({ id: uid(), name, weight });
+  nameEl.value = '';
+  weightEl.value = 3;
+  save();
+  renderAll();
+}
+
+function removeCriteria(id){
+  data.criteria = data.criteria.filter(c => c.id !== id);
+  Object.values(data.scores).forEach(s => delete s[id]);
+  save();
+  renderAll();
+}
+
+function addStock(){
+  const nameEl = document.getElementById('stockName');
+  const memoEl = document.getElementById('stockMemo');
+  const name = nameEl.value.trim();
+  const memo = memoEl.value.trim();
+  if(!name) return;
+  data.stocks.push({ id: uid(), name, memo });
+  nameEl.value = '';
+  memoEl.value = '';
+  save();
+  renderAll();
+}
+
+function removeStock(id){
+  data.stocks = data.stocks.filter(s => s.id !== id);
+  delete data.scores[id];
+  save();
+  renderAll();
+}
+
+function setScore(stockId, criteriaId, value){
+  if(!data.scores[stockId]) data.scores[stockId] = {};
+  data.scores[stockId][criteriaId] = parseInt(value, 10);
+  save();
+  renderTable();
+}
+
+function computeTotal(stockId){
+  const scores = data.scores[stockId] || {};
+  let sum = 0, maxSum = 0;
+  data.criteria.forEach(c => {
+    const v = scores[c.id];
+    if(typeof v === 'number' && !isNaN(v)){
+      sum += v * c.weight;
+    }
+    maxSum += 5 * c.weight;
+  });
+  const pct = maxSum > 0 ? Math.round((sum / maxSum) * 100) : 0;
+  return { sum, maxSum, pct };
+}
+
+function renderCriteriaList(){
+  const el = document.getElementById('criteriaList');
+  if(data.criteria.length === 0){
+    el.innerHTML = '<div class="empty">まだ基準がありません。上のフォームから追加してください。</div>';
+    return;
+  }
+  el.innerHTML = data.criteria.map(c => `
+    <div class="list-item">
+      <span style="flex:1">${escapeHtml(c.name)}</span>
+      <span class="w-badge">重み ${c.weight}</span>
+      <button class="btn-danger" onclick="removeCriteria('${c.id}')">削除</button>
+    </div>
+  `).join('');
+}
+
+function renderStockList(){
+  const el = document.getElementById('stockList');
+  if(data.stocks.length === 0){
+    el.innerHTML = '<div class="empty">まだ銘柄がありません。上のフォームから追加してください。</div>';
+    return;
+  }
+  el.innerHTML = data.stocks.map(s => `
+    <div class="list-item">
+      <span style="flex:1">${escapeHtml(s.name)}${s.memo ? ' <span class="w-badge">' + escapeHtml(s.memo) + '</span>' : ''}</span>
+      <button class="btn-danger" onclick="removeStock('${s.id}')">削除</button>
+    </div>
+  `).join('');
+}
+
+function renderTable(){
+  const table = document.getElementById('scoreTable');
+  if(data.criteria.length === 0 || data.stocks.length === 0){
+    table.innerHTML = '<tr><td class="empty">基準と銘柄を1つ以上登録すると、ここに採点表が表示されます。</td></tr>';
+    return;
+  }
+
+  const rows = data.stocks.map(s => ({ stock: s, total: computeTotal(s.id) }))
+    .sort((a, b) => b.total.pct - a.total.pct);
+
+  let thead = '<tr><th>順位</th><th>銘柄</th>';
+  data.criteria.forEach(c => {
+    thead += `<th class="score-col">${escapeHtml(c.name)}<br><span style="font-weight:400">(重み${c.weight})</span></th>`;
+  });
+  thead += '<th class="score-col">スコア</th></tr>';
+
+  let tbody = rows.map((row, idx) => {
+    const rankClass = idx === 0 ? 'rank1' : (row.total.pct >= 50 ? 'rank2' : 'rank3');
+    let cells = data.criteria.map(c => {
+      const current = (data.scores[row.stock.id] && data.scores[row.stock.id][c.id] !== undefined)
+        ? data.scores[row.stock.id][c.id] : '';
+      const options = [0,1,2,3,4,5].map(v =>
+        `<option value="${v}" ${current === v ? 'selected' : ''}>${v}</option>`
+      ).join('');
+      return `<td class="score-col">
+        <select class="score-select" onchange="setScore('${row.stock.id}','${c.id}', this.value)">
+          <option value="" ${current === '' ? 'selected' : ''}>-</option>
+          ${options}
+        </select>
+      </td>`;
+    }).join('');
+
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td>
+        <div class="stock-name-cell">
+          <span>${escapeHtml(row.stock.name)}</span>
+          ${row.stock.memo ? '<span class="memo">' + escapeHtml(row.stock.memo) + '</span>' : ''}
+        </div>
+      </td>
+      ${cells}
+      <td class="score-col"><span class="total-pill ${rankClass}">${row.total.pct}%</span></td>
+    </tr>`;
+  }).join('');
+
+  table.innerHTML = thead + tbody;
+}
+
+function renderAll(){
+  renderCriteriaList();
+  renderStockList();
+  renderTable();
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function exportCSV(){
+  if(data.stocks.length === 0 || data.criteria.length === 0){
+    alert('基準と銘柄を登録してから書き出してください。');
+    return;
+  }
+  const rows = data.stocks.map(s => ({ stock: s, total: computeTotal(s.id) }))
+    .sort((a, b) => b.total.pct - a.total.pct);
+  let csv = '順位,銘柄,メモ,' + data.criteria.map(c => c.name).join(',') + ',スコア(%)\n';
+  rows.forEach((row, idx) => {
+    const scoreVals = data.criteria.map(c => {
+      const v = data.scores[row.stock.id] && data.scores[row.stock.id][c.id];
+      return v === undefined ? '' : v;
+    });
+    csv += [idx+1, row.stock.name, row.stock.memo || '', ...scoreVals, row.total.pct].join(',') + '\n';
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'stock-checklist.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'stock-checklist-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJSON(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const parsed = JSON.parse(e.target.result);
+      if(parsed && parsed.criteria && parsed.stocks && parsed.scores){
+        data = parsed;
+        save();
+        renderAll();
+      }else{
+        alert('形式が正しくないファイルです。');
+      }
+    }catch(err){
+      alert('読み込みに失敗しました。');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function resetAll(){
+  if(confirm('すべてのデータを削除します。よろしいですか？')){
+    data = { criteria: [], stocks: [], scores: {} };
+    save();
+    renderAll();
+  }
+}
+
+renderAll();
+</script>
+</body>
+</html>
