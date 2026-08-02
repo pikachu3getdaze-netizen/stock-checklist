@@ -432,6 +432,14 @@ function escapeHtml(str){
     .replace(/"/g, '&quot;');
 }
 
+function csvField(value){
+  const str = String(value);
+  if(/[",\n]/.test(str)){
+    return '"' + str.replace(/"/g, '""') + '"';
+  }
+  return str;
+}
+
 function exportCSV(){
   if(data.stocks.length === 0 || data.criteria.length === 0){
     alert('基準と銘柄を登録してから書き出してください。');
@@ -439,13 +447,13 @@ function exportCSV(){
   }
   const rows = data.stocks.map(s => ({ stock: s, total: computeTotal(s.id) }))
     .sort((a, b) => b.total.pct - a.total.pct);
-  let csv = '順位,銘柄,メモ,' + data.criteria.map(c => c.name).join(',') + ',スコア(%)\n';
+  let csv = ['順位', '銘柄', 'メモ', ...data.criteria.map(c => c.name), 'スコア(%)'].map(csvField).join(',') + '\n';
   rows.forEach((row, idx) => {
     const scoreVals = data.criteria.map(c => {
       const v = data.scores[row.stock.id] && data.scores[row.stock.id][c.id];
       return v === undefined ? '' : v;
     });
-    csv += [idx+1, row.stock.name, row.stock.memo || '', ...scoreVals, row.total.pct].join(',') + '\n';
+    csv += [idx+1, row.stock.name, row.stock.memo || '', ...scoreVals, row.total.pct].map(csvField).join(',') + '\n';
   });
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
